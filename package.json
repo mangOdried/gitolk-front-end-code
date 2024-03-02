@@ -1,0 +1,34 @@
+{
+  "name": "gtalk-demo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ant-design/icons-vue": "^6.1.0",
+    "@element-plus/icons-vue": "^2.0.10",
+    "@tinymce/tinymce-vue": "^5.1.1",
+    "axios": "^1.2.6",
+    "element-plus": "^2.5.3",
+    "js-cookie": "^3.0.1",
+    "less": "^4.1.3",
+    "less-loader": "^11.1.0",
+    "mitt": "^3.0.1",
+    "tinymce": "^6.7.0",
+    "vue": "^3.2.45",
+    "vue-cropper": "^1.1.1",
+    "vue-image-crop-upload": "^3.0.3",
+    "vue-router": "^4.1.6",
+    "vue-upload-component": "^3.1.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.0.0",
+    "unplugin-auto-import": "^0.13.0",
+    "unplugin-vue-components": "^0.23.0",
+    "vite": "^4.0.0"
+  }
+}
