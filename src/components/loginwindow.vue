@@ -17,7 +17,7 @@
         style="padding: 20px; padding-right: 60px; padding-top: 40px"
         @keyup.enter="submitForm"
       >
-        <el-form-item label="账号">
+        <el-form-item label="用户名">
           <el-input v-model="loginDate.userName" autocomplete="on"></el-input>
         </el-form-item>
         <el-form-item label="密码">
@@ -27,7 +27,7 @@
             autocomplete="on"
           ></el-input>
         </el-form-item>
-        <a href="javascript:void(0)" class="login-a">忘记密码？</a>
+        <!-- <a href="javascript:void(0)" class="login-a">忘记密码？</a> -->
 
         <button class="login-btn" type="button" @click="submitForm">
           登录
@@ -272,13 +272,14 @@ const submitForm = async () => {
         });
       } else if (res.code === 0) {
         ElMessage({
-          message: "密码或用户名错误",
+          message: res.message,
           type: "error",
           duration: 2000,
         });
       }
     })
     .catch((err) => {
+      console.log(err);
       ElMessage({
         message: "服务器错误",
         type: "error",
@@ -300,7 +301,7 @@ const submitSignUpForm = async () => {
         //重置信息
         reset();
         ElMessage({
-          message: "注册成功",
+          message: "请到邮箱激活账号",
           type: "success",
           duration: 2000,
         });

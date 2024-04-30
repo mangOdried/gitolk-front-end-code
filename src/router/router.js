@@ -36,7 +36,18 @@ const router = createRouter({
                 {
                     path: '/home/person/:userId',
                     component: () => import('../pages/Person.vue'),
-
+                },
+                {
+                    path: '/home/editor/:id',
+                    component: () => import('../pages/Editor.vue')
+                },
+                {
+                    path: '/home/message',
+                    component: () => import('../pages/GitolkMessage.vue')
+                },
+                {
+                    path: '/home/follow',
+                    component: () => import('../pages/Follow.vue')
                 }
             ]
         },

@@ -21,6 +21,12 @@ export const Api = {
         const url = "/users/sign";
         const configs = { "Content-Type": "application/json" };
         return axios.post(url, params, configs);
+    },
+    //用户退出登录接口
+    userLogout: () => {
+        const url = "/users/logout";
+        const configs = { "Content-Type": "application/json" };
+        return axios.post(url, null, configs);
     }
     ,
     //home games分页接口
@@ -52,7 +58,7 @@ export const Api = {
             configs);
     },
     //发送评论
-    setComment: (commentData) => {
+    sendComment: (commentData) => {
         const pageDateUrl = "posts/sent";
         const configs = { "Content-Type": "application/json" };
         return axios.post(
@@ -80,23 +86,53 @@ export const Api = {
         const configs = { "Content-Type": "application/json" };
         return axios.post(url, params, configs);
     },
-    //上传游戏帖子
-    uploadPost: (params) => {
-        const url = "posts/uploadPost"
-        const configs = { "Content-Type": "multipart/form-data" };
-        return axios.post(url, params, configs)
+    //关注用户
+    followUser: (entityType, entityId) => {
+        const url = `follow?entityType=${entityType}&entityId=${entityId}`;
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
     },
-    //上传个人日志
-    uploadPersonalLog: (params) => {
-        const url = "personal/uploadLog";
+    //获取关注状态
+    getFollowStatus: (params) => {
+        const url = `follow/status`;
         const configs = { "Content-Type": "application/json" };
         return axios.post(url, params, configs);
     },
-    //获取个人日志
+    //上传游戏帖子
+    uploadPost: (params, token) => {
+        const url = "posts/uploadPost"
+        const configs = { "Content-Type": "multipart/form-data", "token": token };
+        return axios.post(url, params, { headers: configs })
+    },
+    //上传个人日志
+    uploadPersonalLog: (params, token) => {
+        const url = "personal/uploadLog";
+        const configs = { "Content-Type": "application/json", "token": token };
+        return axios.post(url, params, { headers: configs });
+    },
+    //获取分页个人日志
     getPersonalLogs: (params) => {
         const url = "personal/getLogs";
         const configs = { "Content-Type": "application/json" };
         return axios.get(url, { params }, configs);
+    },
+    //通过id获取个人日志
+    getPersonalLogById: (id) => {
+        const url = `personal/getLogById/${id}`;
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
+    },
+    //更新个人日志
+    updatePersonLog: (params) => {
+        const url = "personal/updatePersonalLog"
+        const configs = { "Content-Type": "application/json" };
+        return axios.post(url, params, configs)
+    },
+    //删除个人日志
+    deletePersonalLogById: (params) => {
+        const url = "personal/deletePersonalLog"
+        const configs = { "Content-Type": "application/json" };
+        return axios.post(url, params, configs)
     },
     //上传日志图片
     sentPersonalLogImg: (params) => {
@@ -122,7 +158,53 @@ export const Api = {
         const configs = { "Content-Type": "application/json" };
         return axios.post(url, params, configs)
     },
-
+    //获取token接口
+    getToken: () => {
+        const url = "token"
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, null, configs);
+    },
+    //获取消息列表接口
+    getMessages: (current, pageSize) => {
+        const url = `/message/list?current=${current}&pageSize=${pageSize}`
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
+    },
+    getSystemMessages: () => {
+        const url = `/message/system`
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
+    },
+    //获取对话消息详情
+    getMessagesDetail: (conversationId, current, pageSize) => {
+        const url = `/message/list/detail?conversationId=${conversationId}&current=${current}&pageSize=${pageSize}`
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
+    },
+    //发送私信消息
+    sendPrivateMessage: (params) => {
+        const url = `/message/send`
+        const configs = { "Content-Type": "application/json" };
+        return axios.post(url, params, configs);
+    },
+    //私信状态改变
+    messageStatusChange: (params) => {
+        const url = `/message/read`
+        const configs = { "Content-Type": "application/json" };
+        return axios.post(url, params, configs);
+    },
+    //用户的关注列表
+    getFolloweUserList: (userId, offset, limit) => {
+        const url = `/follow/followees?userId=${userId}&offset=${offset}&limit=${limit}`
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
+    },
+    //用户的粉丝列表
+    getFollowerUserList: (userId, offset, limit) => {
+        const url = `/follow/followers?userId=${userId}&offset=${offset}&limit=${limit}`
+        const configs = { "Content-Type": "application/json" };
+        return axios.get(url, configs);
+    },
     //判断接口返回是否成功
     resIsSuccess: (res) => {
         if (res.code) {

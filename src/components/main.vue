@@ -143,9 +143,11 @@ html {
   .el-carousel__container {
     border-radius: 3px;
     height: 30vw;
+    min-height: 400px;
   }
   .main-carousel-img {
     width: 80%;
+    min-width: 800px;
     border-radius: 3px;
     overflow: hidden;
   }
@@ -166,6 +168,7 @@ html {
 
   &-display {
     display: flex;
+    min-width: 800px;
     justify-content: center; /* 水平居中 */
     align-items: center; /* 垂直居中 */
     flex-direction: column;
@@ -177,11 +180,12 @@ html {
   }
   .style-title {
     padding-top: 0.8vw;
-    font-size: 2.5rem;
+    font-size: 30px;
+        padding-bottom: 10px;
   }
   .style-alias {
     padding-bottom: 1vw;
-    font-size: 1.8rem;
+    font-size: 20px;
     color: white;
   }
   &-tag {
@@ -203,6 +207,8 @@ html {
   }
   &-img {
     width: calc(45vw + 16px); /* 设置容器宽度，你可以根据需要调整 */
+    min-width: 600px;
+    min-height: 450px;
     height: 30vw; /* 设置容器高度，根据宽高比例调整 */
     padding-top: 15px;
     padding-bottom: 15px;
@@ -222,6 +228,7 @@ html {
   &-text {
     display: flex;
     justify-content: center;
+    min-width: 600px;
     box-sizing: border-box;
     margin: 10px;
     border-radius: 5px;
@@ -230,6 +237,7 @@ html {
 
     .texts {
       width: 45vw;
+      min-width: 600px;
       // color: #ffffff;
       // font-size: 1rem;
     }

@@ -1,25 +1,57 @@
 <template>
   <div>
     <div class="person">
-      <el-row>
-        <el-col :span="3">
+      <div class="avatar_message">
+        <div style="width: 15%">
           <el-avatar :size="avatarSize" :src="imgUrl" :key="count"></el-avatar>
-        </el-col>
-        <el-col :span="30">
-          <div class="person-username">{{ userName }}</div>
-          <div style="margin-top: 5px; font-size: 1rem">
-            个性签名：
-            <el-input
-              :disabled="isSignNature"
-              style=""
-              maxlength="30"
-              size="small"
-              v-model="signNature.signNature"
-              @blur="updateSignNature"
-            />
+        </div>
+
+        <div class="username_message">
+          <div class="follow_sign">
+            <div class="person-username">{{ userName }}</div>
+            <div v-if="!isSelf" class="follow_button">
+              <button
+                v-if="isFollow.value"
+                :class="{ 'style-backred': isFollow.value === true }"
+                @click="follow()"
+                class="style-button btn"
+              >
+                取消关注
+              </button>
+              <button
+                v-else
+                :class="{ 'style-backred': isFollow.value === true }"
+                @click="follow()"
+                class="style-button btn"
+              >
+                关注
+              </button>
+            </div>
           </div>
-        </el-col>
-      </el-row>
+          <div class="follow_sign">
+            <div style="margin-top: 5px; font-size: 1rem">
+              个性签名：
+              <el-input
+                :disabled="isSignNature"
+                style=""
+                maxlength="30"
+                size="small"
+                v-model="signNature.signNature"
+                @blur="updateSignNature"
+              />
+            </div>
+            <div class="follow_button">
+              <button
+                @click="privateMessage()"
+                style="background-color: pink !important"
+                class="style-button btn"
+              >
+                发送消息
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- <div class="publicGames">
@@ -35,18 +67,45 @@
       <h2 style="font-weight: 500" ref="targetElement">
         {{ userName }}发布的日志
       </h2>
+
       <div
         class="personalLogs-log"
         v-for="item in richTextContents.textContent"
         :key="item.id"
       >
-        <p>
-          <strong style="font-size: 1.5rem">User ID:{{ item.userId }}</strong>
-        </p>
-        <p>
-          <strong>创建时间:{{ item.createdAt }}</strong>
-        </p>
-        <div class="" v-html="item.text"></div>
+        <div v-if="isSelf" class="editorBtn">
+          <button
+            class="style-button"
+            @click="toEditorLogPage(item.id, item.text)"
+          >
+            编辑
+          </button>
+          <button
+            class="style-button styleDeleteBtn"
+            @click="deletePersonLog(item.id)"
+          >
+            删除
+          </button>
+        </div>
+        <h1 style="font-size: 2.2rem; padding-bottom: 10px">
+          {{ item.title }}
+        </h1>
+
+        <!-- <p>
+          <strong style="font-size: 1rem">UID:{{ item.userId }}</strong>
+        </p> -->
+
+        <div v-html="replaceWhite(item.text)"></div>
+        <div style="width: 100%; margin-top: 10px">
+          <strong style="display: block; float: right"
+            >发布于:{{ item.createdAt }}</strong
+          >
+        </div>
+        <div style="width: 100%; margin-top: 2px">
+          <strong style="display: block; float: right"
+            >PId:{{ item.id }}</strong
+          >
+        </div>
       </div>
       <el-pagination
         style="margin-top: 20px"
@@ -59,19 +118,16 @@
         @current-change="currentChange"
       />
     </div>
-    <div class="functionsButton">
+    <div v-if="isSelf" class="functionsButton">
       <button
-        v-if="isSelf"
         class="posting-button"
-        @click="dialogFormVisible = true"
+        @click="(dialogFormVisible = true), toGetToken()"
       >
         发帖</button
-      ><button v-if="isSelf" @click="btnUpload" class="posting-button">
-        上传头像
-      </button>
+      ><button @click="btnUpload" class="posting-button">上传头像</button>
     </div>
 
-    <div class="posting">
+    <div v-if="isSelf" class="posting">
       <span style="font-size: 2rem; margin-bottom: 10px">创建日志</span>
       <el-form
         size="small"
@@ -88,11 +144,11 @@
         ></Editor
       ></el-form>
       <button
-        @click="submitForm"
+        @click="showDialog()"
         class="posting-button"
-        style="height: 40px; width: 60px; margin-top: 10px; font-size: 16px"
+        style="height: 40px; width: 80px; margin-top: 10px; font-size: 16px"
       >
-        发表
+        发布日志
       </button>
 
       <el-dialog v-model="dialogFormVisible" title="发布帖子">
@@ -263,6 +319,47 @@
       @crop-upload-fail="cropUploadFail"
     ></myUpload>
   </div>
+  <!-- 输入标题提示框 -->
+
+  <el-dialog
+    style="width: 500px"
+    v-model="dialogVisible"
+    title="给日志起个标题喵"
+  >
+    <el-form :model="blobForm" label-width="100px">
+      <el-form-item label="标题">
+        <el-input v-model="blobForm.title"></el-input>
+      </el-form-item>
+    </el-form>
+
+    <div>
+      <el-button
+        style="margin-right: 20px; margin-left: 100px"
+        @click="dialogVisible = false"
+        >取 消</el-button
+      >
+      <el-button type="primary" @click="confirmTitle">确 定</el-button>
+    </div>
+  </el-dialog>
+  <el-dialog
+    style="width: 500px"
+    v-model="messageDialogVisible"
+    title="发送私信"
+  >
+    <el-form :model="messageBlobForm" label-width="100px">
+      <el-form-item label="私信内容">
+        <el-input v-model="messageBlobForm.content"></el-input>
+      </el-form-item>
+    </el-form>
+    <div>
+      <el-button
+        style="margin-right: 20px; margin-left: 100px"
+        @click="messageDialogVisible = false"
+        >取 消</el-button
+      >
+      <el-button type="primary" @click="confirmSendMessage()">确 定</el-button>
+    </div>
+  </el-dialog>
 </template>
 <script setup>
 import ImgUpload from "../components/imgUpload.vue";
@@ -279,6 +376,7 @@ import {
 import { methods } from "../utils/isEmpty";
 import { Api } from "../api";
 import { Dates } from "../utils/date";
+import { decodeJwtAndGetSubject } from "../utils/jwt_decode";
 import { useRoute, useRouter } from "vue-router";
 const { dateConversionMethod } = Dates;
 const { isEmptyStr } = methods;
@@ -290,6 +388,11 @@ const {
   getOthersAvatar,
   updatePersonalSignNature,
   uploadPost,
+  getToken,
+  deletePersonalLogById,
+  followUser,
+  getFollowStatus,
+  sendPrivateMessage,
 } = Api;
 
 import myUpload from "vue-image-crop-upload"; //图片上传组件导入
@@ -308,6 +411,7 @@ import "tinymce/plugins/wordcount"; // 字数统计插件
 import "tinymce/plugins/preview"; //预览
 
 import emitter from "../utils/mitt"; //引入mitt组件
+import { ElMessage } from "element-plus";
 
 const avatarSize = ref("large"); // 头像初始化时的大小
 const imgUrl = ref(""); //存储avatarUrl
@@ -317,7 +421,6 @@ const signNature = reactive({
   signNature: "",
 });
 const dialogFormVisible = ref(false); //发帖表单打开开关
-const formLabelWidth = "140px"; //发游戏贴标签宽度
 
 const imgDialogVisible = ref(false); //上传图片窗口的展示
 const choiceImg = ref(true); //选择图片按钮与重新选择转换
@@ -329,6 +432,23 @@ const closeImgDialog = () => {
 const showImgUpload = () => {
   //打开上传图片窗口
   imgDialogVisible.value = true;
+};
+//幂等性token
+let idempotentToken = "";
+//获取token
+const toGetToken = () => {
+  getToken()
+    .then((tokenRes) => {
+      const { data: res } = tokenRes;
+      if (res.code == 1) {
+        idempotentToken = res.data;
+      } else {
+        console.log("获取token出错喵");
+      }
+    })
+    .catch(() => {
+      console.log("服务器错误");
+    });
 };
 const getImgData = (imgData) => {
   form.temImage = imgData; //图片数据子组件传给父组件
@@ -395,6 +515,7 @@ let tinymceFlag = "1";
 let count = 1;
 //富文本框日志数据
 const blobForm = reactive({
+  title: "",
   text: "", //绑定表单内容
 });
 
@@ -406,6 +527,12 @@ const isSelf = ref(false);
 
 //日期选择不可编辑
 const editable = ref(false);
+//私信消息Dialog展示
+const messageDialogVisible = ref(false);
+const messageBlobForm = reactive({
+  content: "",
+  conversationId: "",
+});
 
 const judgeIsSelf = async () => {
   //检查localStorage是否为空
@@ -413,7 +540,7 @@ const judgeIsSelf = async () => {
   if (loginCheck == null) {
     ElMessage({
       message: "请登录",
-      type: "error",
+      type: "info",
       duration: 2000,
     });
     router.push({ path: "/home" });
@@ -452,6 +579,75 @@ const updateSignNature = () => {
   }
 };
 
+//关注用户
+const follow = () => {
+  followUser(3, route.params.userId)
+    .then((followRes) => {
+      const { data: res } = followRes;
+      isFollowTheUser(3, route.params.userId);
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
+//发布个人日志token
+const perlogToken = ref("");
+//输入标题dialog显示
+const dialogVisible = ref(false);
+const showDialog = () => {
+  if (blobForm.text.length == 0) {
+    ElMessage({
+      message: "请输入内容",
+      type: "error",
+      duration: 2000,
+    });
+    return;
+  }
+  dialogVisible.value = true;
+  getToken()
+    .then((tokenRes) => {
+      const { data: res } = tokenRes;
+      if (res.code == 1) {
+        perlogToken.value = res.data;
+      } else {
+        console.log("获取token出错喵");
+      }
+    })
+    .catch(() => {
+      console.log("服务器错误");
+    });
+};
+const confirmTitle = () => {
+  // 处理确认标题逻辑，可以在此处提交表单等操作
+  submitForm();
+  closeDialog();
+};
+//发送私信
+const confirmSendMessage = () => {
+  const toId = route.params.userId;
+  const fromId = decodeJwtAndGetSubject(localStorage.getItem("userToken"));
+  messageBlobForm.conversationId =
+    toId < fromId ? toId + "_" + fromId : fromId + "_" + toId;
+  sendPrivateMessage(messageBlobForm)
+    .then((sendMessageRes) => {
+      if (sendMessageRes.data.code == 1) {
+        //清空发送框数据
+        messageBlobForm.content = "";
+        ElMessage({
+          message: "发送成功",
+          type: "success",
+          duration: 2000,
+        });
+        messageDialogVisible.value = false;
+      }
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
+const closeDialog = () => {
+  dialogVisible.value = false;
+};
 //发布帖子
 const submitPost = async () => {
   if (
@@ -475,7 +671,6 @@ const submitPost = async () => {
   }
 
   //日期格式转换
-  console.log(form.released);
   form.released = new Date(form.released).toISOString();
 
   //把数组数据转换成字符串
@@ -499,7 +694,7 @@ const submitPost = async () => {
   }
   params.append("platForm", platForm);
   // 发送请求
-  await uploadPost(params)
+  await uploadPost(params, idempotentToken)
     .then((response) => {
       const { data: res } = response;
       resIsSuccess(res);
@@ -554,7 +749,10 @@ const cropUploadFail = (status, field) => {
     duration: 2000,
   });
 };
-
+//跳转到编辑页面
+const toEditorLogPage = (id) => {
+  router.push({ path: "/home/editor/" + id });
+};
 //富文本编辑器设置
 const init = reactive({
   selector: "#textarea",
@@ -563,20 +761,21 @@ const init = reactive({
   skin_url: "../../public/tinymce/skins/ui/oxide", // skin路径
   content_css: "../../public/tinymce/skins/content/default/content.css", //以css文件方式自定义可编辑区域的css样式，css文件需自己创建并引入
   height: 600, //编辑器高度
-  width: 800, //宽度
+  width: 960, //宽度
   branding: false, //是否禁用“Powered by TinyMCE”
   menubar: true, //顶部菜单栏显示
   promotion: false, //upgrade隐藏
   plugins: "image preview wordcount",
 
   toolbar:
-    "preview styles codesample Elmessage.bold alignleft aligncenter alignright | undo redo |  formatselect | forecolor | bullist numlist outdent indent | image | removeformat | wordcount   ",
-
+    "code undo redo restoredraft | image | cut copy paste pastetext | forecolor backcolor bold italic underline strikethrough link anchor | alignleft aligncenter alignright alignjustify outdent indent | \
+    styleselect formatselect fontselect fontsizeselect lineheight  | bullist numlist | blockquote subscript superscript removeformat | \
+    table media charmap emoticons hr pagebreak insertdatetime print preview | fullscreen | bdmap indent2em lineheight formatpainter axupimgs",
   //图片上传
   images_upload_handler: (blobInfo, success, failure) =>
     new Promise((resolve, reject) => {
-      if (blobInfo.blob().size / 1024 / 1024 > 2) {
-        reject({ message: "图片大小请控制在 2M 以内", remove: true });
+      if (blobInfo.blob().size / 1024 / 1024 > 4) {
+        reject({ message: "图片大小请控制在 4M 以内", remove: true });
         return;
       } else {
         const img = new FormData();
@@ -646,24 +845,108 @@ const getPersonalLog = async () => {
       });
   });
 };
+//正则替换v-html格式
+const replaceWhite = (html) => {
+  let newContent = html
+    .replace(/<video[^>]*>/gi, function (match, capture) {
+      match = match
+        .replace(/style="[^"]+"/gi, "")
+        .replace(/style='[^']+'/gi, "");
+      match = match
+        .replace(/width="[^"]+"/gi, "")
+        .replace(/width='[^']+'/gi, "");
+      match = match
+        .replace(/height="[^"]+"/gi, "")
+        .replace(/height='[^']+'/gi, "");
+      return match;
+    })
+    .replace(/<img[^>]*>/gi, function (match, capture) {
+      match = match
+        .replace(/style="[^"]+"/gi, "")
+        .replace(/style='[^']+'/gi, "");
+      match = match
+        .replace(/width="[^"]+"/gi, "")
+        .replace(/width='[^']+'/gi, "");
+      match = match
+        .replace(/height="[^"]+"/gi, "")
+        .replace(/height='[^']+'/gi, "");
+      return match;
+    });
+  newContent = newContent.replace(/style="[^"]+"/gi, function (match, capture) {
+    match = match
+      .replace(/width:[^;]+;/gi, "max-width:100%;")
+      .replace(/width:[^;]+;/gi, "max-width:100%;");
+    return match;
+  });
+  newContent = newContent.replace(/<br[^>]*\/>/gi, "");
+  newContent = newContent
+    .replace(
+      /\<video/gi,
+      '<video style="max-width:100%;height:auto;display:inline-block;margin:10rpx auto;"'
+    )
+    .replace(
+      /\<img/gi,
+      '<img style="max-width:100%;height:auto;display:inline-block;margin:10rpx auto;"'
+    );
+  return newContent;
+};
 
 //提交个人日志
 const submitForm = async () => {
-  if (blobForm.text.length !== 0) {
-    const { data: res } = await uploadPersonalLog(blobForm);
-    await resIsSuccess(res);
-    ElMessage({
-      message: "提交成功",
-      type: "success",
-      duration: 2000,
+  await uploadPersonalLog(blobForm, perlogToken.value)
+    .then((submitFormRes) => {
+      const { data: res } = submitFormRes;
+      ElMessage({
+        message: res.message,
+        type: "success",
+        duration: 2000,
+      });
+      getPersonalLog();
+    })
+    .catch((submitFormErr) => {
+      ElMessage({
+        message: "服务器错误",
+        type: "error",
+        duration: 2000,
+      });
     });
-  } else {
-    ElMessage({
-      message: "请输入内容",
-      type: "error",
-      duration: 2000,
-    });
-  }
+};
+
+//删除个人日志
+const deletePersonLog = (id) => {
+  ElMessageBox.confirm("确定删除这个帖子喵？", "警告！", {
+    confirmButtonText: "确定喵",
+    cancelButtonText: "再想想喵",
+    type: "warning",
+  })
+    .then(() => {
+      const postId = reactive({
+        id: "",
+      });
+      postId.id = id;
+      deletePersonalLogById(postId)
+        .then((deleteRes) => {
+          const { data: res } = deleteRes;
+          ElMessage({
+            message: res.message,
+            type: "success",
+            duration: 2000,
+          });
+          getPersonalLog();
+        })
+        .catch((err) => {
+          ElMessage({
+            message: "服务器错误",
+            type: "error",
+            duration: 2000,
+          });
+        });
+    })
+    .catch(() => {});
+};
+//显示私信消息dialog
+const privateMessage = () => {
+  messageDialogVisible.value = !messageBlobForm.value;
 };
 //响应式更新头像大小
 const handleResize = () => {
@@ -713,13 +996,40 @@ const getAvatarInPersonalPage = () => {
       });
   });
 };
+//是否关注用户
+const isFollow = reactive({
+  value: "",
+});
+//查询是否关注该用户
+const isFollowTheUser = (entityType, entityId) => {
+  const params = {
+    entityType: entityType,
+    entityId: entityId,
+  };
+  getFollowStatus(params)
+    .then((followStatusRes) => {
+      const { data: res } = followStatusRes;
+      isFollow.value = res.data;
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
 //
 const targetElement = ref(null);
+// 监听路由参数的变化
+watch(route, (to, from) => {
+  if (to.path.split("/")[2] == "person") {
+    judgeIsSelf();
+    getPersonalLog();
+    isFollowTheUser(1, route.params.userId);
+  }
+});
 onMounted(() => {
   //判断是否为本人查看空间并且加载头像
   judgeIsSelf();
   getPersonalLog();
-
+  isFollowTheUser(1, route.params.userId);
   // 设置 ref 值为目标元素
   targetElement.value = document.querySelector(
     '#content p[data-ref="targetElement"]'
@@ -744,6 +1054,7 @@ onActivated(() => {
     emitter.off("imgUrl");
   });
 </script>
+
 <style lang="less" scoped>
 .crop-container {
   display: flex;
@@ -774,19 +1085,37 @@ onActivated(() => {
 }
 
 .person {
-  padding-top: 2vh;
-  padding-left: 2vh;
-  padding-bottom: 3vh;
+  padding: 1.5vw;
   border-radius: 4px;
   background-color: rgba(255, 255, 255, 0.7);
-
+  min-width: 600px;
   &-username {
     padding-top: 1px;
     font-size: 2rem;
   }
+  .avatar_message {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+  }
+  .username_message {
+    width: 100%;
+  }
+  .follow_sign {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn {
+    min-width: 40px;
+    min-height: 25px;
+  }
 }
+
 .functionsButton {
   display: flex;
+  min-width: 600px;
   flex-direction: row;
   justify-content: start;
   background-color: rgba(255, 255, 255, 0.7);
@@ -801,6 +1130,7 @@ onActivated(() => {
 }
 .posting {
   display: flex;
+  min-width: 600px;
   flex-direction: column;
   align-items: center;
   background-color: rgba(255, 255, 255, 0.7);
@@ -832,6 +1162,7 @@ onActivated(() => {
 }
 .personalLogs {
   display: flex;
+  min-width: 600px;
   flex-direction: column;
   padding-top: 2vh;
   padding-left: 2vw;
@@ -855,6 +1186,20 @@ onActivated(() => {
     p {
       padding-bottom: 5px;
     }
+  }
+  .editorBtn {
+    width: 100%;
+    position: relative;
+    justify-content: end;
+    display: flex;
+    align-items: center;
+  }
+
+  .styleDeleteBtn {
+    background-color: rgb(200, 21, 21);
+  }
+  button {
+    margin-left: 5px;
   }
 }
 
@@ -891,5 +1236,8 @@ onActivated(() => {
     text-align: center;
     font-size: 1rem;
   }
+}
+.dialog-footer {
+  text-align: center;
 }
 </style>

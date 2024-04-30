@@ -5,12 +5,30 @@
 .style-title {
     text-align: center;
     color: rgba(240, 248, 255, 0.9);
-    font-size: 3rem;
+    font-size: 2rem;
 }
 
 .style-text {
     font-size: 15px;
     color: rgb(163, 163, 163);
+}
+
+.style-box {
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+.style-backred {
+    background-color: rgba(243, 24, 24, 0.8) !important;
+}
+
+.style-username {
+    color: pink !important;
+}
+
+.style-post {
+    color: cornflowerblue !important;
 }
 
 .style-button {

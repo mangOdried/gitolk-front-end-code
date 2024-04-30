@@ -8,15 +8,15 @@ axios.defaults.withCredentials = true;
 axios.interceptors.request.use(config => {
     //Ajax请求执行该方法，请求带上token
     const token = localStorage.getItem('userToken');
-    const refreshToken = localStorage.getItem('freshToken');
+    // const refreshToken = localStorage.getItem('freshToken');
     if (token !== null && token !== undefined && token !== '') {
         config.headers.Authorization = token;
         var host = window.location.host;
         config.headers['appHost'] = host;
     }
-    if (refreshToken !== null && refreshToken !== undefined && refreshToken !== '') {
-        config.headers.freshToken = refreshToken;
-    }
+    // if (refreshToken !== null && refreshToken !== undefined && refreshToken !== '') {
+    //     config.headers.freshToken = refreshToken;
+    // }
     //全局配置，get请求加时间戳
     if (config.method.toLowerCase() === "get") {
         config.url += config.url.match(/\?/) ? "&" : "?";
@@ -37,7 +37,7 @@ axios.interceptors.response.use(response => {
 
     if (response.headers.hasOwnProperty('authorization') && response.headers.hasOwnProperty('freshtoken')) {
         localStorage.setItem("userToken", response.headers.authorization);
-        localStorage.setItem("freshToken", response.headers.freshtoken);
+        // localStorage.setItem("freshToken", response.headers.freshtoken);
     }
 
     return response;
