@@ -943,10 +943,10 @@ onActivated(() => {
   align-items: center;
 }
 
-/deep/.el-form-item__content {
+:deep(.el-form-item__content) {
   flex: 2 !important;
 }
-/deep/.el-input {
+:deep(.el-input) {
   width: 20vw !important;
 }
 
@@ -1022,7 +1022,7 @@ onActivated(() => {
     }
   }
 }
-/deep/.el-form-item__label {
+:deep(.el-form-item__label) {
   color: white !important;
   font-size: 1rem;
 }

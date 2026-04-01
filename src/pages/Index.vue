@@ -403,12 +403,12 @@ const fit = "fill";
     }
   }
 }
-/deep/.el-input-group__append,
-/deep/.el-input-group__prepend {
+:deep(.el-input-group__append),
+:deep(.el-input-group__prepend) {
   background-color: rgba(0, 48, 48, 0.5);
   color: white;
 }
-/deep/.el-input__wrapper {
+:deep(.el-input__wrapper) {
   background-color: rgba(0, 48, 48, 0.5);
 }
 </style>
