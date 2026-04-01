@@ -1,58 +1,66 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// 开启历史模式
-const routerHistory = createWebHistory();
-
 const router = createRouter({
-    history: routerHistory,
+    history: createWebHistory(),
     routes: [
         {
             path: '',
+            name: 'Cover',
             component: () => import('../pages/Cover.vue'),
         },
         {
             path: '/home',
             component: () => import('../pages/Home.vue'),
             children: [
-
                 {
-                    path: '/home', component: () => import('../components/main.vue')
+                    path: '',
+                    name: 'Main',
+                    component: () => import('../components/main.vue'),
                 },
                 {
-                    path: '/home/updatelog', component: () => import('../pages/UpdateLog.vue')
+                    path: 'updatelog',
+                    name: 'UpdateLog',
+                    component: () => import('../pages/UpdateLog.vue'),
                 },
                 {
-                    path: '/home/index', component: () => import('../pages/Index.vue')
-                },
-
-                {
-                    path: '/home/littleJunBook', component: () => import('../pages/Little Jun Book.vue')
+                    path: 'index',
+                    name: 'Index',
+                    component: () => import('../pages/Index.vue'),
                 },
                 {
-                    path: '/home/galgames/:id',
+                    path: 'littleJunBook',
+                    name: 'LittleJunBook',
+                    component: () => import('../pages/LittleJunBook.vue'),
+                },
+                {
+                    path: 'galgames/:id',
+                    name: 'Gtalk',
                     component: () => import('../pages/Gtalk.vue'),
                     props: true,
                 },
                 {
-                    path: '/home/person/:userId',
+                    path: 'person/:userId',
+                    name: 'Person',
                     component: () => import('../pages/Person.vue'),
                 },
                 {
-                    path: '/home/editor/:id',
-                    component: () => import('../pages/Editor.vue')
+                    path: 'editor/:id',
+                    name: 'Editor',
+                    component: () => import('../pages/Editor.vue'),
                 },
                 {
-                    path: '/home/message',
-                    component: () => import('../pages/GitolkMessage.vue')
+                    path: 'message',
+                    name: 'Message',
+                    component: () => import('../pages/GitolkMessage.vue'),
                 },
                 {
-                    path: '/home/follow',
-                    component: () => import('../pages/Follow.vue')
-                }
-            ]
+                    path: 'follow',
+                    name: 'Follow',
+                    component: () => import('../pages/Follow.vue'),
+                },
+            ],
         },
-
-    ]
+    ],
 })
 
 export default router
