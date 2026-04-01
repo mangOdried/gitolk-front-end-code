@@ -483,8 +483,7 @@ stompClient.connect(
   },
   (err) => {
     // 连接失败的回调
-    console.log(失败了);
-    this.reconnect(this.socketUrl, this.connectSucceed);
+    console.log("连接失败");
   }
 );
 onBeforeUnmount(() => {

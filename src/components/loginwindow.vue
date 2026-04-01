@@ -170,10 +170,10 @@ defineExpose({
 
 //密码的显示与隐藏
 const openeye = () => {
-  this.eye = true;
+  eye.value = true;
 };
 const closeeye = () => {
-  this.eye = false;
+  eye.value = false;
 };
 
 //登录注册框转换
@@ -290,7 +290,8 @@ const submitForm = async () => {
 };
 //注册表单提交
 const submitSignUpForm = async () => {
-  if (validateSignupForm()) {
+  if (!validateSignupForm()) {
+    return;
   }
   userSignIn(signupDate)
     .then((response) => {
