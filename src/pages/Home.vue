@@ -118,11 +118,12 @@ export default {
 <script setup>
 import "element-plus/theme-chalk/display.css";
 import LoginWindow from "../components/loginwindow.vue";
-import { ref, onMounted, reactive, watch } from "vue";
+import { ref, onMounted, onBeforeUnmount, reactive } from "vue";
 import { Api } from "../api";
 import emitter from "../utils/mitt";
 import { useRoute, useRouter } from "vue-router";
 import { SITE_URL } from "../config";
+import { debounce } from "../utils/debounce";
 
 const { getAvatar, userLogout } = Api; //获取接口方法
 const show = ref(false); //登录框展示
@@ -195,43 +196,22 @@ const getUserMessage = async () => {
 const toMessagePage = () => {
   router.push({ path: "/home/message" });
 };
-onMounted(async () => {
+const updateFontSize = () => {
+  const width = document.documentElement.clientWidth;
+  const fontSize = (width / 1920) * 17;
+  document.documentElement.style.fontSize = `${fontSize}px`;
+};
+const debouncedResize = debounce(updateFontSize, 150);
+
+onMounted(() => {
   getUserMessage();
-  //发送userId
   emitter.emit("userId", userMessage.userId);
+  updateFontSize();
+  window.addEventListener("resize", debouncedResize);
 });
 
-// //头像响应式更新
-// const handleResize = () => {
-//   // 在这里根据窗口大小来更新头像的大小
-//   if (window.innerWidth < 844) {
-//     avatarSize.value = 20; // 窗口较小时的大小
-//   } else {
-//     avatarSize.value = 40; // 窗口较大时的大小
-//   }
-// };
-
-//字体大小自适应
-onMounted(() => {
-  let width = document.documentElement.clientWidth;
-  let fontSize = (width / 1920) * 17;
-  document.documentElement.style.fontSize = `${fontSize}px`;
-  //加载页面时生效
-
-  window.onresize = () => {
-    return (() => {
-      let width = document.documentElement.clientWidth;
-      let fontSize = (width / 1920) * 17;
-      document.documentElement.style.fontSize = `${fontSize}px`; //
-      //加载页面时生效
-    })();
-  };
-
-  // 在组件挂载后，监听窗口大小的变化并更新头像大小
-  // window.addEventListener("resize", handleResize);
-
-  // 初始大小监听
-  // handleResize();
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", debouncedResize);
 });
 
 //退出登录，删除token

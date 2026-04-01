@@ -552,33 +552,14 @@ const judgeIsSelf = async () => {
 };
 
 //更新个性签名
-const updateSignNature = () => {
-  if (
-    signNature.signNature == "" ||
-    signNature.signNature == undefined ||
-    signNature.signNature == null
-  ) {
-    return;
-  } else {
-    new Promise((resolve, reject) => {
-      updatePersonalSignNature(signNature)
-        .then((signNatureRes) => {
-          const { data: res } = signNatureRes;
-          signNature.value = res.signNature;
-          ElMessage({
-            message: "更新成功",
-            type: "success",
-            duration: 2000,
-          });
-        })
-        .catch((err) => {
-          ElMessage({
-            message: err,
-            type: "warning",
-            duration: 2000,
-          });
-        });
-    });
+const updateSignNature = async () => {
+  if (!signNature.signNature) return;
+  try {
+    const { data: res } = await updatePersonalSignNature(signNature);
+    signNature.value = res.signNature;
+    ElMessage({ message: "更新成功", type: "success", duration: 2000 });
+  } catch (err) {
+    ElMessage({ message: String(err), type: "warning", duration: 2000 });
   }
 };
 
@@ -758,16 +739,12 @@ const toEditorLogPage = (id) => {
 };
 const init = reactive(createTinymceConfig({ height: 600, width: 960 }));
 //perlogs当前页数改变
-const currentChange = () => {
-  router.push({
+const currentChange = async () => {
+  await router.push({
     path: `/home/person/${route.params.userId}`,
     query: { page: params.page, pageSize: "3" },
   });
-  router.afterEach((to, from) => {
-    getPersonalLog();
-  });
-  //窗口跳转
-  // 使用 scrollIntoView 方法滚动到目标元素
+  getPersonalLog();
   if (targetElement.value) {
     targetElement.value.scrollIntoView({ behavior: "smooth" });
   }
@@ -775,29 +752,21 @@ const currentChange = () => {
 
 //获取个人日志
 const getPersonalLog = async () => {
-  new Promise((resolve, reject) => {
-    if (route.query.page !== undefined) {
-      params.page = Number(route.query.page);
-    }
-    if (route.query.pageSize !== undefined) {
-      params.pageSize = Number(route.query.pageSize);
-    }
-    params.initiatorId = route.params.userId;
-    getPersonalLogs(params)
-      .then((data) => {
-        const { data: res } = data;
-        params.total = res.data.total;
-        richTextContents.textContent = res.data.records;
-        dateConversionMethod(richTextContents.textContent, "createdAt");
-      })
-      .catch((err) => {
-        ElMessage({
-          message: "服务器错误",
-          type: "error",
-          duration: 2000,
-        });
-      });
-  });
+  if (route.query.page !== undefined) {
+    params.page = Number(route.query.page);
+  }
+  if (route.query.pageSize !== undefined) {
+    params.pageSize = Number(route.query.pageSize);
+  }
+  params.initiatorId = route.params.userId;
+  try {
+    const { data: res } = await getPersonalLogs(params);
+    params.total = res.data.total;
+    richTextContents.textContent = res.data.records;
+    dateConversionMethod(richTextContents.textContent, "createdAt");
+  } catch {
+    ElMessage({ message: "服务器错误", type: "error", duration: 2000 });
+  }
 };
 const replaceWhite = sanitizeRichHtml;
 
@@ -873,38 +842,25 @@ const route = useRoute();
 const router = useRouter();
 
 //获取当前页面查询的头像
-const getAvatarInPersonalPage = () => {
-  new Promise((resolve, reject) => {
-    const routeParams = {
-      id: route.params.userId,
-    };
-    getOthersAvatar(routeParams)
-      .then((data) => {
-        const { data: res } = data;
-        imgUrl.value = res.data.image;
-        userName.value = res.data.userName;
-        userId.value = res.data.initiatorId;
-        signNature.signNature = res.data.signNature;
-        //路径用户id为空或查看的是自己的
-        if (routeParams.id == undefined || routeParams.id == userId.value) {
-          isSignNature.value = false;
-          isSelf.value = true;
-        }
-        //已登录且查看的是别人的空间
-        else if (routeParams.id != userId.value) {
-          isSignNature.value = true;
-          isSelf.value = false;
-        }
-      })
-      .catch(() => {
-        ElMessage({
-          message: "服务器错误或未登录",
-          type: "error",
-          duration: 2000,
-        });
-        router.push({ path: "/home" });
-      });
-  });
+const getAvatarInPersonalPage = async () => {
+  const routeParams = { id: route.params.userId };
+  try {
+    const { data: res } = await getOthersAvatar(routeParams);
+    imgUrl.value = res.data.image;
+    userName.value = res.data.userName;
+    userId.value = res.data.initiatorId;
+    signNature.signNature = res.data.signNature;
+    if (routeParams.id == undefined || routeParams.id == userId.value) {
+      isSignNature.value = false;
+      isSelf.value = true;
+    } else {
+      isSignNature.value = true;
+      isSelf.value = false;
+    }
+  } catch {
+    ElMessage({ message: "服务器错误或未登录", type: "error", duration: 2000 });
+    router.push({ path: "/home" });
+  }
 };
 //是否关注用户
 const isFollow = reactive({
