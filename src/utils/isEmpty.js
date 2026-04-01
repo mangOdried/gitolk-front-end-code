@@ -1,8 +1,10 @@
-export const methods = {
-    isEmptyStr: (s) => {
-        if (s == null || s === '') {
-            return true
-        }
-        return false
-    }
+export function isEmptyStr(s) {
+    return s == null || s === '';
 }
+
+/**
+ * @deprecated Use named exports instead
+ */
+export const methods = {
+    isEmptyStr,
+};

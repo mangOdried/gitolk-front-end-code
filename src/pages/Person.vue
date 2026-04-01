@@ -414,6 +414,7 @@ import emitter from "../utils/mitt";
 import { ElMessage } from "element-plus";
 import { createTinymceConfig, TINYMCE_API_KEY } from "../config/tinymce";
 import { API_BASE_URL } from "../config";
+import { sanitizeRichHtml } from "../utils/htmlSanitizer";
 
 const avatarSize = ref("large"); // 头像初始化时的大小
 const imgUrl = ref(""); //存储avatarUrl
@@ -798,51 +799,7 @@ const getPersonalLog = async () => {
       });
   });
 };
-//正则替换v-html格式
-const replaceWhite = (html) => {
-  let newContent = html
-    .replace(/<video[^>]*>/gi, function (match, capture) {
-      match = match
-        .replace(/style="[^"]+"/gi, "")
-        .replace(/style='[^']+'/gi, "");
-      match = match
-        .replace(/width="[^"]+"/gi, "")
-        .replace(/width='[^']+'/gi, "");
-      match = match
-        .replace(/height="[^"]+"/gi, "")
-        .replace(/height='[^']+'/gi, "");
-      return match;
-    })
-    .replace(/<img[^>]*>/gi, function (match, capture) {
-      match = match
-        .replace(/style="[^"]+"/gi, "")
-        .replace(/style='[^']+'/gi, "");
-      match = match
-        .replace(/width="[^"]+"/gi, "")
-        .replace(/width='[^']+'/gi, "");
-      match = match
-        .replace(/height="[^"]+"/gi, "")
-        .replace(/height='[^']+'/gi, "");
-      return match;
-    });
-  newContent = newContent.replace(/style="[^"]+"/gi, function (match, capture) {
-    match = match
-      .replace(/width:[^;]+;/gi, "max-width:100%;")
-      .replace(/width:[^;]+;/gi, "max-width:100%;");
-    return match;
-  });
-  newContent = newContent.replace(/<br[^>]*\/>/gi, "");
-  newContent = newContent
-    .replace(
-      /\<video/gi,
-      '<video style="max-width:100%;height:auto;display:inline-block;margin:10rpx auto;"'
-    )
-    .replace(
-      /\<img/gi,
-      '<img style="max-width:100%;height:auto;display:inline-block;margin:10rpx auto;"'
-    );
-  return newContent;
-};
+const replaceWhite = sanitizeRichHtml;
 
 //提交个人日志
 const submitForm = async () => {
