@@ -138,7 +138,7 @@
       >
         <Editor
           v-model="blobForm.text"
-          api-key="ipl5c4nvtx8ac5m5cwd22a7fhsh82tcvyvids7pjvglh5s0q"
+          :api-key="TINYMCE_API_KEY"
           :init="init"
           :key="tinymceFlag"
         ></Editor
@@ -311,7 +311,7 @@
       v-model="show"
       :width="200"
       :height="200"
-      url="http://127.0.0.1:8080/users/upload/avatar"
+      :url="API_BASE_URL + '/users/upload/avatar'"
       :headers="headers"
       img-format="png"
       :withCredentials="withCredentials"
@@ -410,8 +410,10 @@ import "tinymce/plugins/image"; // 插入上传图片插件
 import "tinymce/plugins/wordcount"; // 字数统计插件
 import "tinymce/plugins/preview"; //预览
 
-import emitter from "../utils/mitt"; //引入mitt组件
+import emitter from "../utils/mitt";
 import { ElMessage } from "element-plus";
+import { createTinymceConfig, TINYMCE_API_KEY } from "../config/tinymce";
+import { API_BASE_URL } from "../config";
 
 const avatarSize = ref("large"); // 头像初始化时的大小
 const imgUrl = ref(""); //存储avatarUrl
@@ -753,56 +755,7 @@ const cropUploadFail = (status, field) => {
 const toEditorLogPage = (id) => {
   router.push({ path: "/home/editor/" + id });
 };
-//富文本编辑器设置
-const init = reactive({
-  selector: "#textarea",
-  language_url: "../../public/tinymce/langs/zh-Hans.js", // 中文包的存放路径
-  language: "zh-Hans", //语言
-  skin_url: "../../public/tinymce/skins/ui/oxide", // skin路径
-  content_css: "../../public/tinymce/skins/content/default/content.css", //以css文件方式自定义可编辑区域的css样式，css文件需自己创建并引入
-  height: 600, //编辑器高度
-  width: 960, //宽度
-  branding: false, //是否禁用“Powered by TinyMCE”
-  menubar: true, //顶部菜单栏显示
-  promotion: false, //upgrade隐藏
-  plugins: "image preview wordcount",
-
-  toolbar:
-    "code undo redo restoredraft | image | cut copy paste pastetext | forecolor backcolor bold italic underline strikethrough link anchor | alignleft aligncenter alignright alignjustify outdent indent | \
-    styleselect formatselect fontselect fontsizeselect lineheight  | bullist numlist | blockquote subscript superscript removeformat | \
-    table media charmap emoticons hr pagebreak insertdatetime print preview | fullscreen | bdmap indent2em lineheight formatpainter axupimgs",
-  //图片上传
-  images_upload_handler: (blobInfo, success, failure) =>
-    new Promise((resolve, reject) => {
-      if (blobInfo.blob().size / 1024 / 1024 > 4) {
-        reject({ message: "图片大小请控制在 4M 以内", remove: true });
-        return;
-      } else {
-        const img = new FormData();
-        img.append("personalLogImg", blobInfo.blob());
-        sentPersonalLogImg(img)
-          .then((data) => {
-            const { data: res } = data;
-            if (!resIsSuccess(res)) {
-              reject({ message: "服务器错误图片上传失败", remove: true });
-            }
-            resolve(
-              "https://webstorage-1319099693.cos.ap-shanghai.myqcloud.com/" +
-                res.data
-            );
-          })
-          .catch((err) => {
-            reject({ message: "上传失败" + err, remove: true });
-          });
-        // const reader = new FileReader();
-        // reader.readAsDataURL(blobInfo.blob()); //开始读取指定的Blob中的内容。一旦完成，result属性中将包含一个data: URL 格式的 Base64 字符串以表示所读取文件的内容
-        // reader.onload = function () {
-        //   //处理load事件。该事件在读取操作完成时触发
-        //   resolve(this.result);
-        // };
-      }
-    }),
-});
+const init = reactive(createTinymceConfig({ height: 600, width: 960 }));
 //perlogs当前页数改变
 const currentChange = () => {
   router.push({

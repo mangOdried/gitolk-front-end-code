@@ -10,8 +10,8 @@ import { Stomp } from "stompjs/lib/stomp.js";
 const headers = {
   Authorization: localStorage.getItem("userToken"),
 };
-// 创建sockJS对象；
-const socket = new SockJS("http://localhost:8080/websocket");
+import { WS_URL } from "../config";
+const socket = new SockJS(WS_URL);
 
 //  创建stomp客户端
 const stompClient = Stomp.over(socket);

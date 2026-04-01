@@ -109,7 +109,7 @@ export default {
   },
   methods: {
     toHomePage: () => {
-      window.location.href = "https://www.gitolk.cn";
+      window.location.href = SITE_URL;
     },
   },
 };
@@ -120,8 +120,9 @@ import "element-plus/theme-chalk/display.css";
 import LoginWindow from "../components/loginwindow.vue";
 import { ref, onMounted, reactive, watch } from "vue";
 import { Api } from "../api";
-import emitter from "../utils/mitt"; //引入mitt组件
+import emitter from "../utils/mitt";
 import { useRoute, useRouter } from "vue-router";
+import { SITE_URL } from "../config";
 
 const { getAvatar, userLogout } = Api; //获取接口方法
 const show = ref(false); //登录框展示

@@ -4,7 +4,7 @@
     <div class="box-enter">
       <div class="box-enter-up"></div>
       <div class="box-enter-center">
-        <a href="http://localhost:5173/home">进入网站</a>
+        <a href="/home">进入网站</a>
       </div>
       <div class="box-enter-bottom"></div>
     </div>
